@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secured Rock Drapery & Anchor Design — Geotechnical Calculator</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --primary: #0f2942;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --pass-bg: #dcfce7;
+    --pass-text: #166534;
+    --fail-bg: #fee2e2;
+    --fail-text: #991b1b;
+    --warn-bg: #fef3c7;
+    --warn-text: #92400e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  /* Top Navigation / Title Bar */
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--accent);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .topbar-sub {
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+  .topbar-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.22); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: #1e40af; }
+
+  /* Full-Width Wrapper above both panels */
+  .page-container {
+    max-width: 1480px;
+    margin: 18px auto;
+    padding: 0 18px;
+  }
+
+  /* Sheet Header Block */
+  .sheet-header {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    border: 1.5px solid var(--primary);
+    background: var(--surface);
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  }
+  .sheet-title-box {
+    padding: 14px 18px;
+    border-right: 1.5px solid var(--primary);
+  }
+  .sheet-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  .sheet-title {
+    margin: 3px 0 5px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .sheet-ref {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .sheet-meta {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    font-size: 12px;
+  }
+  .sheet-meta div {
+    padding: 7px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+  }
+  .sheet-meta div:nth-child(odd) {
+    background: var(--surface-alt);
+    font-weight: 600;
+    color: var(--text-muted);
+    border-right: 1px solid var(--border);
+  }
+  .sheet-meta div:nth-last-child(-n+2) { border-bottom: none; }
+  .project-no-input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+  .project-no-input:hover, .project-no-input:focus {
+    border-color: var(--border);
+    background: var(--surface-alt);
+    outline: none;
+  }
+
+  /* Two-Column Engineering Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Matching Column Top Banner Headers */
+  .panel-banner {
+    border: 1.5px solid var(--primary);
+    background: var(--surface);
+    padding: 10px 16px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  /* Left Panel: Inputs */
+  .inputs-col {
+    display: flex;
+    flex-direction: column;
+  }
+  .inputs-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+
+  .section-head {
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border-light);
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .sec-num {
+    background: var(--primary);
+    color: #fff;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-family: var(--mono);
+  }
+  .section-note {
+    padding: 6px 14px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: #fcfcfd;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .input-list {
+    padding: 8px 14px 12px;
+  }
+  .input-row {
+    display: grid;
+    grid-template-columns: 54px 86px 46px 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--border-light);
+  }
+  .input-row:last-child { border-bottom: none; }
+
+  .sym {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-align: center;
+  }
+  .input-row input {
+    width: 100%;
+    padding: 5px 7px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--text);
+    background: #fff;
+  }
+  .input-row input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+  }
+  .unit {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .desc {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Right Panel: Engineering Calculation Sheet */
+  .results-col {
+    display: flex;
+    flex-direction: column;
+  }
+  .calc-sheet {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    padding: 22px 26px;
+  }
+
+  /* Hidden on screen; shown only in print */
+  .print-stabilix {
+    display: none;
+  }
+
+  /* KPI Summary Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 11px 13px;
+    background: var(--surface-alt);
+    position: relative;
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+  .kpi-val {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 4px 0;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+  .badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+  .badge-info { background: var(--accent-soft); color: var(--accent); }
+
+  /* Diagrams Row — Equal Width & Height */
+  .diagrams-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 22px;
+    align-items: stretch;
+  }
+  .diagram-box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .diagram-head {
+    background: var(--surface-alt);
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .diagram-canvas {
+    padding: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #ffffff;
+    flex: 1;
+    height: 225px;
+  }
+  .diagram-canvas svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .diagram-caption {
+    padding: 6px 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    border-top: 1px solid var(--border-light);
+  }
+
+  /* Calculation Steps */
+  .calc-block {
+    margin-bottom: 18px;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .calc-block-head {
+    background: var(--surface-alt);
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border-light);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .calc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .calc-table td {
+    padding: 6px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  .calc-table tr:last-child td { border-bottom: none; }
+  .col-param { width: 34%; color: var(--text); font-weight: 500; }
+  .col-formula { width: 42%; font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
+  .col-result {
+    width: 24%;
+    text-align: right;
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .highlight-row {
+    background: #f8fafc;
+  }
+  .highlight-row .col-param { font-weight: 700; }
+
+  .disclaimer {
+    margin-top: 20px;
+    padding: 10px 14px;
+    background: var(--surface-alt);
+    border-left: 3px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 1100px) {
+    .sheet-header { grid-template-columns: 1fr; }
+    .sheet-title-box { border-right: none; border-bottom: 1.5px solid var(--primary); }
+    .workspace { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .diagrams-grid { grid-template-columns: 1fr; }
+  }
+
+ @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    .topbar {
+      display: none !important;
+    }
+    .page-container {
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Header block: compact on Page 1, no border between Limit Equilibrium and Project/Revision */
+    .sheet-header {
+      margin-bottom: 7px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .sheet-title-box {
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-right: none !important;
+    }
+    .sheet-title-content {
+      min-width: 0;
+    }
+    .sheet-kicker {
+      font-size: 9.5px;
+    }
+    .sheet-title {
+      font-size: 14.5px;
+      margin: 1px 0 2px;
+    }
+    .sheet-ref {
+      font-size: 10.5px;
+    }
+    .sheet-meta div {
+      padding: 3px 8px;
+      font-size: 10px;
+    }
+    .print-stabilix {
+      display: inline-block;
+      flex-shrink: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Single-column flow */
+    .workspace {
+      display: block !important;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Left content: Input Parameters + Sections 1->2->3->4->5 all fit on Page 1 */
+    .inputs-col {
+      display: block !important;
+      width: 100%;
+      break-after: page;
+      page-break-after: always;
+    }
+    .inputs-col .panel-banner {
+      padding: 8px 8px;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .inputs-panel {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px;
+    }
+    .inputs-col .card {
+      border-radius: 4px;
+      box-shadow: none;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .inputs-col .section-head {
+      padding: 10px 10px;
+      font-size: 9.5px;
+    }
+    .inputs-col .sec-num {
+      width: 14px;
+      height: 14px;
+      font-size: 9px;
+    }
+    .inputs-col .section-note {
+      display: none;
+    }
+    .inputs-col .input-list {
+      padding: 2px 8px;
+    }
+    .inputs-col .input-row {
+      grid-template-columns: 38px 56px 38px 1fr;
+      gap: 16px;
+      padding: 2px 0;
+    }
+    .inputs-col .sym {
+      font-size: 9px;
+      padding: 0 4px;
+    }
+    .inputs-col .input-row input {
+      padding: 0 4px;
+      font-size: 9.5px;
+      height: 15px;
+    }
+    .inputs-col .unit,
+    .inputs-col .desc {
+      font-size: 8.8px;
+      line-height: 1.12;
+    }
+
+    /* Right content: starts after Page 1 with no internal forced page breaks */
+    .results-col {
+      display: block !important;
+      width: 100%;
+      break-before: auto !important;
+      page-break-before: auto !important;
+    }
+    .results-col .panel-banner {
+      padding: 7px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      break-before: auto !important;
+      page-break-before: auto !important;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .calc-sheet {
+      width: 100%;
+      border: 1px solid var(--border);
+      box-shadow: none;
+      padding: 12px 12px;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .kpi-card {
+      box-shadow: none;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Equal-sized side-by-side graphs fitting full page width */
+    .diagrams-grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 12px;
+      width: 100%;
+      align-items: stretch;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .diagram-box {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .diagram-canvas {
+      height: 195px !important;
+      padding: 6px;
+    }
+    .diagram-canvas svg {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: none !important;
+    }
+
+    /* Allow calculation blocks to flow naturally without forced page breaks */
+    .calc-block {
+      break-before: auto;
+      page-break-before: auto;
+      break-inside: auto;
+      page-break-inside: auto;
+      box-shadow: none;
+    }
+
+    body {
+      background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-badge">STABILIX</span>
+    <div>
+      <h1>Secured Rock Drapery &amp; Anchor Design</h1>
+      <div class="topbar-sub">Surficial Slope Stability, Wire Mesh Punching &amp; Anchor Bond Length Verification</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn" onclick="resetDefaults()">Reset Defaults</button>
+    <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</header>
+
+<div class="page-container">
+
+  <!-- Engineering Title Block (Above both Left and Right Panels) -->
+  <div class="sheet-header">
+    <div class="sheet-title-box">
+      <div class="sheet-title-content">
+        <div class="sheet-kicker">Design Calculation Sheet</div>
+        <h2 class="sheet-title">Secured Drapery &amp; Anchor Nail Length Calculation</h2>
+        <div class="sheet-ref">Method: Limit Equilibrium Approach</div>
+      </div>
+      <span class="print-stabilix">STABILIX</span>
+    </div>
+    
+    <div class="sheet-meta">
+      <div>Project No.</div>
+      <div><input type="text" class="project-no-input" id="projectNo" value=" " aria-label="Project No."></div>
+      <div>Revision No.</div>
+      <div><input type="text" class="project-no-input" id="revisionNo" value=" " aria-label="Revision No."></div>
+      <div>Date</div>
+      <div id="calcDate">15 Dec 2026</div>
+    </div>
+  </div>
+
+  <main class="workspace">
+
+    <!-- ================= LEFT COLUMN: INPUTS ================= -->
+    <div class="inputs-col">
+      <div class="panel-banner">Input Parameters</div>
+
+      <aside class="inputs-panel">
+
+        <!-- 1. Rock Slope -->
+        <section class="card">
+          <div class="section-head"><span class="sec-num">1</span> Rock Slope &amp; Geometry Inputs</div>
+          <div class="section-note">Geometric, joint shear strength (Barton-Bandis), and pseudo-static parameters.</div>
+          <div class="input-list">
+            <div class="input-row">
+              <span class="sym">&beta;</span>
+              <input type="number" step="any" id="beta" value="55">
+              <span class="unit">deg</span>
+              <span class="desc">Inclination of the slope</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">s</span>
+              <input type="number" step="any" id="s" value="2.2">
+              <span class="unit">m</span>
+              <span class="desc">Thickness of surficial instability</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&gamma;</span>
+              <input type="number" step="any" id="gamma" value="26">
+              <span class="unit">kN/m&sup3;</span>
+              <span class="desc">Unit weight / density of rock</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&alpha;</span>
+              <input type="number" step="any" id="alpha" value="35">
+              <span class="unit">deg</span>
+              <span class="desc">Dip of the critical set of joints</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">JCS<sub>o</sub></span>
+              <input type="number" step="any" id="JCSo" value="26.67">
+              <span class="unit">MPa</span>
+              <span class="desc">Joint wall compressive strength</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">JRC<sub>o</sub></span>
+              <input type="number" step="any" id="JRCo" value="5">
+              <span class="unit">&mdash;</span>
+              <span class="desc">Joint roughness coefficient</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">C<sub>h</sub></span>
+              <input type="number" step="any" id="Ch" value="0.12">
+              <span class="unit">&mdash;</span>
+              <span class="desc">Horizontal seismic coefficient</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">C<sub>v</sub></span>
+              <input type="number" step="any" id="Cv" value="0.08">
+              <span class="unit">&mdash;</span>
+              <span class="desc">Vertical seismic coefficient</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">E</span>
+              <input type="number" step="any" id="E" value="0">
+              <span class="unit">kN</span>
+              <span class="desc">External surcharge / force</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&omega;</span>
+              <input type="number" step="any" id="omega" value="90">
+              <span class="unit">deg</span>
+              <span class="desc">Angle of external force from horizontal</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Site Environmental Level -->
+        <section class="card">
+          <div class="section-head"><span class="sec-num">2</span> Site Environmental Exposure </div>
+          <div class="input-list">
+            <div class="input-row">
+              <span class="sym">t<sub>c</sub></span>
+              <input type="number" step="any" id="tc" value="1.75">
+              <span class="unit">mm</span>
+              <span class="desc">Sacrificial corrosion thickness on bar</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Anchor Bar -->
+        <section class="card">
+          <div class="section-head"><span class="sec-num">3</span> Anchor Bar &amp; Grout Bond</div>
+          <div class="input-list">
+            <div class="input-row">
+              <span class="sym">i<sub>X</sub></span>
+              <input type="number" step="any" id="ix" value="2">
+              <span class="unit">m</span>
+              <span class="desc">Horizontal anchor spacing on Slope </span>
+            </div>
+            <div class="input-row">
+              <span class="sym">i<sub>Y</sub></span>
+              <input type="number" step="any" id="iy" value="2">
+              <span class="unit">m</span>
+              <span class="desc">Vertical anchor spacing on Slope </span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&epsilon;</span>
+              <input type="number" step="any" id="epsilon" value="10">
+              <span class="unit">deg</span>
+              <span class="desc">Bar inclination from the horizontal</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&alpha;<sub>B</sub></span>
+              <input type="number" step="any" id="alphaB" value="1">
+              <span class="unit">&mdash;</span>
+              <span class="desc">Bustamante &amp; Doix (1985) coeff.</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&Phi;<sub>e</sub></span>
+              <input type="number" step="any" id="phie" value="32">
+              <span class="unit">mm</span>
+              <span class="desc">External diameter of anchor bar</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&Phi;<sub>i</sub></span>
+              <input type="number" step="any" id="phii" value="19">
+              <span class="unit">mm</span>
+              <span class="desc">Inner diameter of anchor bar </span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&Phi;<sub>drill</sub></span>
+              <input type="number" step="any" id="phidrill" value="76">
+              <span class="unit">mm</span>
+              <span class="desc">Grout drill hole diameter</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">f<sub>y,tens</sub></span>
+              <input type="number" step="any" id="fytensile" value="560">
+              <span class="unit">MPa</span>
+              <span class="desc">Yield tensile strength of anchor bar</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&tau;<sub>lim</sub></span>
+              <input type="number" step="any" id="taulim" value="0.10">
+              <span class="unit">MPa</span>
+              <span class="desc">Grout-Rock bond strength </span>
+            </div>
+            <div class="input-row">
+              <span class="sym">L<sub>p</sub></span>
+              <input type="number" step="any" id="Lp" value="0.30">
+              <span class="unit">m</span>
+              <span class="desc">Assumed plasticization zone length</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Mesh -->
+        <section class="card">
+          <div class="section-head"><span class="sec-num">4</span> Wire Mesh Resistance</div>
+          <div class="input-list">
+            <div class="input-row">
+              <span class="sym">M<sub>0</sub></span>
+              <input type="number" step="any" id="M0" value="125">
+              <span class="unit">kN</span>
+              <span class="desc">Punch resistance (lab condition)</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">M<sub>mesh</sub></span>
+              <input type="number" step="any" id="Mmesh" value="33.55">
+              <span class="unit">kN</span>
+              <span class="desc">Punch resistance (field condition)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Partial Safety Coefficients -->
+        <section class="card">
+          <div class="section-head"><span class="sec-num">5</span> Partial Safety Coefficients</div>
+          <div class="input-list">
+            <div class="input-row">
+              <span class="sym">&gamma;<sub>R</sub></span>
+              <input type="number" step="any" id="gammaR" value="1.25">
+              <span class="unit">&mdash;</span>
+              <span class="desc">Factor on Stabilizing actions</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&gamma;<sub>D</sub></span>
+              <input type="number" step="any" id="gammaD" value="1.20">
+              <span class="unit">&mdash;</span>
+              <span class="desc">Factor on destabilizing actions</span>
+            </div>
+
+<div class="input-row">
+  <span class="sym">&gamma;<sub>G</sub></span>
+  <input type="number" step="any" id="gammaG" readonly>
+  <span class="unit">&mdash;</span>
+  <span class="desc">Global Stability Factor</span>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const gammaRInput = document.getElementById('gammaR');
+    const gammaDInput = document.getElementById('gammaD') || document.getElementById('GammaD');
+    const gammaGInput = document.getElementById('gammaG');
+
+    function updateGammaG() {
+      if (!gammaGInput) return;
+
+      const val1 = parseFloat(gammaRInput?.value);
+      const val2 = parseFloat(gammaDInput?.value);
+
+      if (Number.isNaN(val1) || Number.isNaN(val2)) {
+        gammaGInput.value = '';
+        return;
+      }
+
+      gammaGInput.value = (val1 * val2).toFixed(2);
+      gammaGInput.dispatchEvent(new Event('input'));
+    }
+
+    gammaRInput?.addEventListener('input', updateGammaG);
+    gammaDInput?.addEventListener('input', updateGammaG);
+
+    updateGammaG();
+  });
+</script>
+
+            <div class="input-row">
+              <span class="sym">&gamma;<sub>mesh</sub></span>
+              <input type="number" step="any" id="gammamesh" value="2.50">
+              <span class="unit">&mdash;</span>
+              <span class="desc">Factor on mesh punch resistance</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&gamma;<sub>A</sub></span>
+              <input type="number" step="any" id="gammaA" value="1.15">
+              <span class="unit">&mdash;</span>
+              <span class="desc">Factor on anchor bar yield strength</span>
+            </div>
+            <div class="input-row">
+              <span class="sym">&gamma;<sub>T</sub></span>
+              <input type="number" step="any" id="gammaT" value="1.80">
+              <span class="unit">&mdash;</span>
+              <span class="desc">Factor on grout-rock bond strength</span>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+    <!-- ================= RIGHT COLUMN: CALCULATION SHEET ================= -->
+    <div class="results-col">
+      <div class="panel-banner">Results and Analysis</div>
+
+      <section class="calc-sheet" id="calcSheet">
+
+        <!-- Top KPI Summary Cards -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- Interactive Engineering Schematics (Equal Width & Height) -->
+        <div class="diagrams-grid">
+          <div class="diagram-box">
+            <div class="diagram-head">
+              <span>Slope &amp; Anchor Cross-Section</span>
+              <span id="diagSlopeMeta" style="font-family:var(--mono);font-weight:500;"></span>
+            </div>
+            <div class="diagram-canvas">
+              <svg id="svgSlope" viewBox="0 0 420 235" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+            <div class="diagram-caption">Figure 1 — Slope inclination (&beta;), surficial zone (s), anchor inclination (&epsilon;), & total length (L<sub>t</sub>).</div>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-head">
+              <span>Inter-Anchor Sliding Block</span>
+              <span id="diagBlockMeta" style="font-family:var(--mono);font-weight:500;"></span>
+            </div>
+            <div class="diagram-canvas">
+              <svg id="svgBlock" viewBox="0 0 420 235" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+            <div class="diagram-caption">Figure 2 — Critical joint daylighting (&alpha;) between adjacent anchor rows spaced at i<sub>Y</sub>.</div>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Calculation Blocks -->
+        <div id="calcBody"></div>
+
+        <div class="disclaimer">
+  <strong>Disclaimer:</strong> Calculations are based on research studies and technical references cited in the Reference tab and are intended for preliminary geotechnical assessment. The authors accept no liability for errors or omissions. All parameters shall be independently verified by a qualified geotechnical engineer before construction.
+  <em><strong style="color: #464646;"> Developed By: Ankit Kumar (M.Tech)</strong></em>
+</div>
+
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const DEFAULTS = {
+  beta: 65, s: 0.3, gamma: 24, alpha: 25, JCSo: 5, JRCo: 1,
+  Ch: 0.18, Cv: 0.12, E: 0, omega: 90, tc: 2.4,
+  ix: 3, iy: 3, epsilon: 10, alphaB: 1,
+  phie: 32, phii: 18, phidrill: 32, fytensile: 560, taulim: 0.25, Lp: 0.30,
+  M0: 80, Mmesh: 33,
+  gammaR: 1.25, gammaD: 1.20, gammamesh: 1.50, gammaA: 1.15, gammaT: 1.80
+};
+
+function rad(x) { return x * Math.PI / 180; }
+function deg(x) { return x * 180 / Math.PI; }
+function fmt(n, d = 3) {
+  if (!isFinite(n)) return "—";
+  return Number(n).toFixed(d);
+}
+
+function resetDefaults() {
+  for (const [k, v] of Object.entries(DEFAULTS)) {
+    const el = document.getElementById(k);
+    if (el) el.value = v;
+  }
+  calculate();
+}
+
+function calculate() {
+  try {
+    // ================= INPUTS =================
+    const betaDeg = parseFloat(document.getElementById("beta").value);
+    const beta = rad(betaDeg);
+    const s = parseFloat(document.getElementById("s").value);
+    const gamma = parseFloat(document.getElementById("gamma").value);
+    const alphaDeg = parseFloat(document.getElementById("alpha").value);
+    const alpha = rad(alphaDeg);
+    const JCSo = parseFloat(document.getElementById("JCSo").value);
+    const JRCo = parseFloat(document.getElementById("JRCo").value);
+    const Ch = parseFloat(document.getElementById("Ch").value);
+    const Cv = parseFloat(document.getElementById("Cv").value);
+    const E = parseFloat(document.getElementById("E").value);
+    const omegaDeg = parseFloat(document.getElementById("omega").value);
+    const omega = rad(omegaDeg);
+
+    const ix = parseFloat(document.getElementById("ix").value);
+    const iy = parseFloat(document.getElementById("iy").value);
+    const epsilonDeg = parseFloat(document.getElementById("epsilon").value);
+    const epsilon = rad(epsilonDeg);
+    const alphaB = parseFloat(document.getElementById("alphaB").value);
+
+    const phie = parseFloat(document.getElementById("phie").value);
+    const phii = parseFloat(document.getElementById("phii").value);
+    const phidrill = parseFloat(document.getElementById("phidrill").value);
+
+    const tc = parseFloat(document.getElementById("tc").value);
+    const fytensile = parseFloat(document.getElementById("fytensile").value);
+    const gammaA = parseFloat(document.getElementById("gammaA").value);
+    const gammaT = parseFloat(document.getElementById("gammaT").value);
+
+    const taulim = parseFloat(document.getElementById("taulim").value);
+    const Lp = parseFloat(document.getElementById("Lp").value);
+
+    const M0 = parseFloat(document.getElementById("M0").value);
+    const Mmesh = parseFloat(document.getElementById("Mmesh").value);
+
+    const gammaR = parseFloat(document.getElementById("gammaR").value);
+    const gammaD = parseFloat(document.getElementById("gammaD").value);
+    const gammamesh = parseFloat(document.getElementById("gammamesh").value);
+
+    // ================= 1. ANCHOR RESISTANCE =================
+    const effectiveArea = (Math.PI / 4) * (Math.pow((phie - 2 * tc), 2) - Math.pow(phii, 2)); // mm²
+    const Ne = effectiveArea * fytensile; // N
+    const theta0Deg = 90 - deg(beta) - deg(epsilon);
+    const theta0 = rad(theta0Deg); // rad
+    const sigmaN = s * gamma * Math.cos(alpha); // kN/m²
+    const Ln = iy; // m
+    const Lo = 0.1; // m
+    const JRCn = JRCo * Math.pow((Ln / Lo), (-0.02 * JRCo));
+    const JCSn = JCSo * Math.pow((Ln / Lo), (-0.03 * JCSo)); // MPa
+    const delta = Math.max(0, (1 / 3) * JRCn * Math.log10(JCSn / sigmaN));
+    const mm = 1 / Math.tan(theta0 + delta);
+    const Fyk = Math.sqrt((1 + Math.pow(mm, 2) / 16) / (1 + Math.pow(mm, 2) / 4)) * Ne; // N
+    const Fyd = (Fyk / gammaA) / 1000; // kN
+    const TBar = (fytensile * effectiveArea) / (gammaA * 1000); // kN
+
+    // ================= 2. UNSTABLE MASS & GLOBAL EQUILIBRIUM =================
+    const W = ix * iy * s * gamma * 1000; // N
+
+    // Driving Forces
+    const WT = W * Math.sin(beta) * gammaD; // N
+    const WHT = W * Ch * Math.cos(beta); // N
+    const WVT = W * Cv * Math.sin(beta); // N
+    const ET = E * Math.cos(rad(90) - omega) * gammaD * 1000; // N
+    const EHT = E * Ch * Math.cos(beta) * 1000; // N
+    const EVT = E * Cv * Math.sin(beta) * 1000; // N
+    const tauD = (WT + WHT + WVT + ET + EHT + EVT) / 1000; // kN
+
+    // Resisting Forces
+    const phi = rad(45);
+    const WN = (W * Math.sin(beta)) / gammaR; // N
+    const WHN = W * Ch * Math.sin(beta) * Math.tan(phi); // N
+    const WVN = W * Cv * Math.cos(beta) * Math.tan(phi); // N
+    const EN = -E * Math.sin(rad(90) - omega) * Math.tan(phi) / gammaR; // N
+    const EHN = E * Ch * Math.sin(beta) * Math.tan(phi); // N
+    const EVN = E * Cv * Math.cos(beta) * Math.tan(phi); // N
+    const tauS = (WN + EVN - EN - EHN - WHN) / 1000; // kN
+
+    const Rstab = tauD - tauS; // kN
+    const FOS_Slope = (Fyd + tauS) / tauD;
+    const FOS_anchor = Fyd / Rstab;
+    const AnchorWorkingRate = (Rstab / Fyd) * 100; // %
+
+    // ================= 3. MESH PUNCHING DESIGN =================
+    const lhs = Math.atan(s / (s * Math.tan(theta0) + iy));
+    const rhs = beta - alpha;
+    let shape, b, h;
+
+    if (lhs > rhs) {
+      shape = "Triangular";
+      b = 0;
+      h = ((iy * Math.tan(beta - alpha) * (Math.cos(theta0) + Math.sin(theta0))) / Math.tan(alpha + epsilon)) * Math.cos(theta0);
+    } else {
+      shape = "Trapezoidal";
+      b = iy - (s / Math.tan(beta - alpha)) + s * Math.tan(theta0);
+      h = s;
+    }
+
+    const Bk = gamma * ix * h * ((iy + b) / 2); // kN
+
+    // Block Driving Forces
+    const BT = Bk * Math.sin(alpha) * gammaD;
+    const BHT = Bk * Ch * Math.cos(alpha);
+    const BVT = Bk * Cv * Math.sin(alpha);
+    const BD = BT + BHT + BVT; // kN
+
+    // Block Resisting Forces
+    const BN = Bk * Math.sin(alpha) / gammaR;
+    const BHN = Bk * Ch * Math.sin(alpha) * Math.tan(phi);
+    const BVN = Bk * Cv * Math.cos(alpha) * Math.tan(phi);
+    const BR = BN; // kN
+
+    const Fd = BD - BR; // kN
+    const Md = Fd * Math.sin(beta - alpha); // kN
+    const Mdv = Fd * Math.cos(beta - alpha); // kN
+    const P2 = Md * 1000 * Math.cos(theta0) + Mdv * Math.sin(theta0); // N
+    const MeshDesign = Mmesh / gammamesh; // kN
+    const FOS_Mesh = MeshDesign / Md;
+    const MeshWorkingRate = (Md / MeshDesign) * 100; // %
+
+    // ================= 4. NAIL LENGTH EVALUATION =================
+    const Li = (s * gammaD) / Math.cos(theta0); // m
+    const P1 = Rstab *1000* Math.cos(rad(90) - theta0); // N
+    const P = Math.max(P1, P2); // N
+    const Ls = ((P * gammaT) / (Math.PI * phidrill * taulim)) / 1000; // m
+    const Lt = Ls + Li + Lp; // m
+    const Lt_final = Math.round((Math.ceil(Lt * 100) / 100) / 0.5) * 0.5; // m
+
+    // ================= RENDER KPI CARDS =================
+    const anchorOK = FOS_Slope >= 1.0 && AnchorWorkingRate <= 100;
+    const meshOK = FOS_Mesh >= 1.0 && MeshWorkingRate <= 100;
+
+    document.getElementById("kpiGrid").innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Anchor Analysis FOS </div>
+        <div class="kpi-val">${fmt(FOS_Slope, 2)}</div>
+        <div class="kpi-sub">
+          <span>Work Rate: <b>${fmt(AnchorWorkingRate, 1)}%</b></span>
+          <span class="badge ${anchorOK ? 'badge-pass' : 'badge-check'}">${anchorOK ? '✓ OK' : '✗ CHECK'}</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Mesh Punch FOS</div>
+        <div class="kpi-val">${fmt(FOS_Mesh, 2)}</div>
+        <div class="kpi-sub">
+          <span>Work Rate: <b>${fmt(MeshWorkingRate, 1)}%</b></span>
+          <span class="badge ${meshOK ? 'badge-pass' : 'badge-check'}">${meshOK ? '✓ OK' : '✗ CHECK'}</span>
+        </div>
+     
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Design Nail Length L<sub>t</sub></div>
+        <div class="kpi-val">${fmt(Lt_final, 2)} <span style="font-size:13px;font-weight:500;">m</span></div>
+        <div class="kpi-sub">
+          <span>Theoretical Computed: <b>${fmt(Lt, 2)} m</b></span>
+        </div>
+      </div>
+    `;
+
+    // ================= RENDER CALCULATION TABLES =================
+
+    document.getElementById("calcBody").innerHTML = `
+      <!-- Block 1 -->
+      <div class="calc-block">
+        <div class="calc-block-head">
+          <span>Analysis of Anchors and Utilization </span>
+          <!--<span class="badge badge-info">Barton-Bandis / Combined Shear-Tension</span>-->
+        </div>
+        <table class="calc-table">
+          <tr>
+            <td class="col-param">Corroded Effective Steel Area (A<sub>eff</sub>)</td>
+            <td class="col-formula">(&pi;/4) &middot; [(&Phi;<sub>e</sub> &minus; 2t<sub>c</sub>)&sup2; &minus; &Phi;<sub>i</sub>&sup2;]</td>
+            <td class="col-result">${fmt(effectiveArea, 2)} mm&sup2;</td>
+          </tr>
+          <tr>
+            <td class="col-param">Angle Normal to Slope (&theta;<sub>0</sub>)</td>
+            <td class="col-formula">90&deg; &minus; &beta; &minus; &epsilon; = 90&deg; &minus; ${betaDeg}&deg; &minus; ${epsilonDeg}&deg;</td>
+            <td class="col-result">${fmt(theta0Deg, 2)} deg</td>
+          </tr>
+          <tr>
+            <td class="col-param">Normal Stress on Joint (&sigma;<sub>N</sub>)</td>
+            <td class="col-formula">s &middot; &gamma; &middot; cos(&alpha;)</td>
+            <td class="col-result">${fmt(sigmaN, 3)} kN/m&sup2;</td>
+          </tr>
+          <tr>
+            <td class="col-param">Scale-Adjusted Joint Roughness (JRC<sub>n</sub>)</td>
+            <td class="col-formula">JRC<sub>o</sub> &middot; (L<sub>n</sub>/L<sub>o</sub>)<sup>&minus;0.02&middot;JRCo</sup></td>
+            <td class="col-result">${fmt(JRCn, 3)} &mdash;</td>
+          </tr>
+          <tr>
+            <td class="col-param">Scale-Adjusted Wall Strength (JCS<sub>n</sub>)</td>
+            <td class="col-formula">JCS<sub>o</sub> &middot; (L<sub>n</sub>/L<sub>o</sub>)<sup>&minus;0.03&middot;JCSo</sup></td>
+            <td class="col-result">${fmt(JCSn, 3)} MPa</td>
+          </tr>
+          <tr>
+            <td class="col-param">Joint Dilation Angle (&delta;) &amp; Factor (m)</td>
+            <td class="col-formula">&delta; = max(0, &frac13;&middot;JRC<sub>n</sub>&middot;log<sub>10</sub>(JCS<sub>n</sub>/&sigma;<sub>N</sub>)), m = 1/tan(&theta;<sub>0</sub>+&delta;)</td>
+            <td class="col-result">&delta;=${fmt(delta,3)}, m=${fmt(mm,3)}</td>
+          </tr>
+          <tr>
+            <td class="col-param">Characteristic Anchor Stabilization (F<sub>yk</sub>)</td>
+            <td class="col-formula">N<sub>e</sub> &middot; &radic;[(1 + m&sup2;/16) / (1 + m&sup2;/4)]</td>
+            <td class="col-result">${fmt(Fyk / 1000, 2)} kN</td>
+          </tr>
+          <tr class="highlight-row">
+            <td class="col-param">Design Stabilization Resistance (F<sub>yd</sub>)</td>
+            <td class="col-formula">F<sub>yk</sub> / &gamma;<sub>A</sub> &nbsp;(Pure Tensile T<sub>bar</sub> = ${fmt(TBar, 2)} kN)</td>
+            <td class="col-result">${fmt(Fyd, 2)} kN</td>
+         
+
+      <!-- Block 1 continue-->
+
+              <table class="calc-table">
+          <tr>
+            <td class="col-param">Weight of Unstable Rock Prism (W)</td>
+            <td class="col-formula">i<sub>X</sub> &middot; i<sub>Y</sub> &middot; s &middot; &gamma; = ${ix} &middot; ${iy} &middot; ${s} &middot; ${gamma}</td>
+            <td class="col-result">${fmt(W / 1000, 2)} kN (${fmt(W, 0)} N)</td>
+          </tr>
+
+          <tr>
+            <td class="col-param">Total Destabilizing / Driving Force (&tau;<sub>D</sub>)</td>
+            <td class="col-formula">(W<sub>T</sub> + W<sub>HT</sub> + W<sub>VT</sub> + E<sub>T</sub> + E<sub>HT</sub> + E<sub>VT</sub>) / 1000</td>
+            <td class="col-result">${fmt(tauD, 3)} kN</td>
+          </tr>
+          <tr>
+            <td class="col-param">Total Stabilizing / Resistive Force  (&tau;<sub>S</sub>)</td>
+            <td class="col-formula">(W<sub>N</sub> + E<sub>VN</sub> &minus; E<sub>N</sub> &minus; E<sub>HN</sub> &minus; W<sub>HN</sub>) / 1000</td>
+            <td class="col-result">${fmt(tauS, 3)} kN</td>
+          </tr>
+          <tr>
+            <td class="col-param">Net Required Stabilizing Force (R<sub>stab</sub>)</td>
+            <td class="col-formula">&tau;<sub>D</sub> &minus; &tau;<sub>S</sub> = ${fmt(tauD, 3)} &minus; ${fmt(tauS, 3)}</td>
+            <td class="col-result">${fmt(Rstab, 3)} kN</td>
+          </tr>
+          <tr class="highlight-row">
+            <td class="col-param">Anchor Factor of Safety &amp; Utilization</td>
+            <td class="col-formula">FOS<sub>slope</sub> = (F<sub>yd</sub> + &tau;<sub>S</sub>) / &tau;<sub>D</sub> &nbsp;|&nbsp; Rate = R<sub>stab</sub> / F<sub>yd</sub></td>
+            <td class="col-result">${fmt(FOS_Slope, 2)} (${fmt(AnchorWorkingRate, 1)}%)</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Block 2 Wire mesh facing -->
+
+      <div class="calc-block">
+        <div class="calc-block-head">
+          <span> Wire Mesh Analysis </span>
+          <!--<span class="badge ${meshOK ? 'badge-OK' : 'badge-check'}">${shape} Block | FOS = ${fmt(FOS_Mesh, 2)}</span>-->
+        </div>
+        <table class="calc-table">
+          <tr>
+            <td class="col-param">Sliding Block Geometry Check</td>
+            <td class="col-formula">atan(s / (s&middot;tan&theta;<sub>0</sub> + i<sub>Y</sub>)) = ${fmt(deg(lhs), 2)}&deg; vs (&beta;&minus;&alpha;) = ${fmt(deg(rhs), 2)}&deg;</td>
+            <td class="col-result">${shape}</td>
+          </tr>
+          <tr>
+            <td class="col-param">Block Dimensions (b, h)</td>
+            <td class="col-formula">Top width b, Normal height h</td>
+            <td class="col-result">b=${fmt(b, 3)} m, h=${fmt(h, 3)} m</td>
+          </tr>
+          <tr>
+            <td class="col-param">Sliding Block Weight (B<sub>k</sub>)</td>
+            <td class="col-formula">&gamma; &middot; i<sub>X</sub> &middot; h &middot; (i<sub>Y</sub> + b) / 2</td>
+            <td class="col-result">${fmt(Bk, 3)} kN</td>
+          </tr>
+          <tr>
+            <td class="col-param">Block Driving (B<sub>D</sub>) &amp; Resisting (B<sub>R</sub>)</td>
+            <td class="col-formula">B<sub>D</sub> = B<sub>T</sub> + B<sub>HT</sub> + B<sub>VT</sub> &nbsp;|&nbsp; B<sub>R</sub> = B<sub>N</sub></td>
+            <td class="col-result">B<sub>D</sub>=${fmt(BD, 3)}, B<sub>R</sub>=${fmt(BR, 3)} kN</td>
+          </tr>
+          <tr>
+            <td class="col-param">Design Punching Action on Mesh (M<sub>d</sub>)</td>
+            <td class="col-formula">F<sub>d</sub> &middot; sin(&beta; &minus; &alpha;) = (B<sub>D</sub> &minus; B<sub>R</sub>) &middot; sin(${fmt(betaDeg - alphaDeg, 1)}&deg;)</td>
+            <td class="col-result">${fmt(Md, 3)} kN</td>
+          </tr>
+          <tr>
+            <td class="col-param">Design Mesh Punch Resistance (M<sub>mesh,d</sub>)</td>
+            <td class="col-formula">M<sub>mesh</sub> / &gamma;<sub>mesh</sub> = ${Mmesh} / ${gammamesh}</td>
+            <td class="col-result">${fmt(MeshDesign, 3)} kN</td>
+          </tr>
+          <tr class="highlight-row">
+            <td class="col-param">Mesh Factor of Safety &amp; Utilization</td>
+            <td class="col-formula">FOS<sub>mesh</sub> = M<sub>mesh,d</sub> / M<sub>d</sub> &nbsp;|&nbsp; Rate = M<sub>d</sub> / M<sub>mesh,d</sub></td>
+            <td class="col-result">${fmt(FOS_Mesh, 2)} (${fmt(MeshWorkingRate, 1)}%)</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Block 4  Anchor / Nail Bond & Total Length Evaluation -->
+
+      <div class="calc-block">
+        <div class="calc-block-head">
+          <span> Anchor Nail Length Estimation </span>
+          <!--<span class="badge badge-info">Adopt L<sub>t,final</sub> = ${fmt(Lt_final, 2)} m</span>-->
+        </div>
+        <table class="calc-table">
+          <tr>
+            <td class="col-param">Unbonded / Unstable Zone Length (L<sub>i</sub>)</td>
+            <td class="col-formula">(s &middot; &gamma;<sub>D</sub>) / cos(&theta;<sub>0</sub>)</td>
+            <td class="col-result">${fmt(Li, 3)} m</td>
+          </tr>
+          <tr>
+            <td class="col-param">The Maximum Pullout Force exerted on anchor (P)</td>
+            <td class="col-formula">max(P<sub>1</sub>, P<sub>2</sub>) = max(${fmt(P1, 2)}, ${fmt(P2, 2)}) kN</td>
+            <td class="col-result">${fmt(P, 3)} kN</td>
+          </tr>
+          <tr>
+            <td class="col-param">Required Grouted Bond Length (L<sub>s</sub>)</td>
+            <td class="col-formula">(P &middot; &gamma;<sub>T</sub>) / (&pi; &middot; &Phi;<sub>drill</sub> &middot; &tau;<sub>lim</sub> &middot; 1000)</td>
+            <td class="col-result">${fmt(Ls, 3)} m</td>
+          </tr>
+          <tr>
+            <td class="col-param">Theoretical Minimum Total Length (L<sub>t</sub>)</td>
+            <td class="col-formula">L<sub>s</sub> + L<sub>i</sub> + L<sub>p</sub> = ${fmt(Ls, 2)} + ${fmt(Li, 2)} + ${fmt(Lp, 2)}</td>
+            <td class="col-result">${fmt(Lt, 3)} m</td>
+          </tr>
+          <tr class="highlight-row">
+            <td class="col-param">Rounded Practical Anchor Length (L<sub>t,final</sub>)</td>
+            <td class="col-formula">Rounded to nearest 0.50 m increment</td>
+            <td class="col-result">${fmt(Lt_final, 2)} m</td>
+          </tr>
+        </table>
+      </div>
+    `;
+
+    // ================= DRAW INTERACTIVE SVGS =================
+    drawDiagrams({
+      betaDeg, alphaDeg, epsilonDeg, s, iy, ix, Lt_final, Li, Ls, Lp, shape, b, h
+    });
+
+  } catch (err) {
+    document.getElementById("calcBody").innerHTML = `<div style="color:#b91c1c;padding:12px;">Calculation Error: ${err.message}</div>`;
+  }
+}
+
+function drawDiagrams(p) {
+  // --- Figure 1: Slope & Anchor Cross Section ---
+  const svg1 = document.getElementById("svgSlope");
+  document.getElementById("diagSlopeMeta").textContent = `β=${p.betaDeg}° | ε=${p.epsilonDeg}° | Lt=${fmt(p.Lt_final, 2)}m`;
+
+  const bRad = rad(Math.min(82, Math.max(20, p.betaDeg)));
+  const eRad = rad(Math.min(45, Math.max(0, p.epsilonDeg)));
+
+  const x0 = 75, y0 = 200;
+  const slopeLen = 175;
+  const x1 = x0 + slopeLen * Math.cos(bRad);
+  const y1 = y0 - slopeLen * Math.sin(bRad);
+
+  const nx = Math.sin(bRad);
+  const ny = Math.cos(bRad);
+  const sPx = Math.min(34, Math.max(12, p.s * 42));
+
+  const x0i = x0 + sPx * nx, y0i = y0 + sPx * ny;
+  const x1i = x1 + sPx * nx, y1i = y1 + sPx * ny;
+
+  const ax = (x0 + x1) / 2;
+  const ay = (y0 + y1) / 2;
+  const ancLen = Math.min(180, Math.max(95, p.Lt_final * 28));
+  const axEnd = ax + ancLen * Math.cos(eRad);
+  const ayEnd = ay + ancLen * Math.sin(eRad);
+
+  const liFrac = Math.min(0.45, Math.max(0.15, p.Li / Math.max(0.5, p.Lt_final)));
+  const axInt = ax + ancLen * liFrac * Math.cos(eRad);
+  const ayInt = ay + ancLen * liFrac * Math.sin(eRad);
+
+  svg1.innerHTML = `
+    <defs>
+      <pattern id="rockHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="1" />
+      </pattern>
+    </defs>
+
+    <!-- Stable Rock Mass Polygon -->
+    <polygon points="${x0i},${y0i} ${x1i},${y1i} 400,${y1i} 400,210 ${x0},210" fill="url(#rockHatch)" stroke="none"/>
+
+    <!-- Surficial Unstable Layer -->
+    <polygon points="${x0},${y0} ${x1},${y1} ${x1i},${y1i} ${x0i},${y0i}" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+
+    <!-- Ground & Slope Face -->
+    <line x1="20" y1="${y0}" x2="${x0}" y2="${y0}" stroke="#334155" stroke-width="2"/>
+    <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#0f2942" stroke-width="3"/>
+    <line x1="${x1}" y1="${y1}" x2="400" y2="${y1}" stroke="#334155" stroke-width="2"/>
+
+    <!-- Wire Mesh Facing Line -->
+    <line x1="${x0 - 2*nx}" y1="${y0 - 2*ny}" x2="${x1 - 2*nx}" y2="${y1 - 2*ny}" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="5,3"/>
+
+    <!-- Horizontal Reference at Toe for Beta -->
+    <line x1="${x0}" y1="${y0}" x2="${x0 + 65}" y2="${y0}" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="${x0 + 36}" y="${y0 - 10}" font-size="11" font-family="monospace" fill="#0f2942" font-weight="bold">β=${p.betaDeg}°</text>
+
+    <!-- Horizontal Reference at Anchor Collar for Epsilon -->
+    <line x1="${ax}" y1="${ay}" x2="${ax + 75}" y2="${ay}" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="${ax + 55}" y="${ay - 6}" font-size="10.5" font-family="monospace" fill="#1d4ed8" font-weight="bold">ε=${p.epsilonDeg}°</text>
+
+    <!-- Grout Bond Sleeve (Ls) -->
+    <line x1="${axInt}" y1="${ayInt}" x2="${axEnd}" y2="${ayEnd}" stroke="#93c5fd" stroke-width="8" stroke-linecap="round"/>
+    <!-- Steel Anchor Bar -->
+    <line x1="${ax - 4}" y1="${ay - 1}" x2="${axEnd}" y2="${ayEnd}" stroke="#0f2942" stroke-width="2.5"/>
+    <!-- Bearing Plate -->
+    <rect x="${ax - 5}" y="${ay - 7}" width="5" height="14" transform="rotate(${p.epsilonDeg} ${ax} ${ay})" fill="#dc2626"/>
+
+    <!-- Labels -->
+    <text x="${(x0+x1)/2 - 58}" y="${(y0+y1)/2 - 14}" font-size="10.5" font-weight="bold" fill="#1d4ed8">Wire Mesh</text>
+    <text x="${x1 + 30}" y="${y1 + 25}" font-size="10.5" fill="#92400e" font-weight="bold">Unstable Zone (s=${p.s}m)</text>
+    <text x="${x1 + 130}" y="${y1 + 60}" font-size="10.5" fill="#475569">Stable Rock Mass</text>
+    <text x="${axInt + 6}" y="${ayEnd + 26}" font-size="11" font-family="monospace" fill="#0f2942" font-weight="bold">Lt = ${fmt(p.Lt_final, 2)} m (Ls=${fmt(p.Ls, 2)}m)</text>
+  `;
+
+  // --- Figure 2: Inter-Anchor Sliding Block (Matching 420x235 ViewBox) ---
+  const svg2 = document.getElementById("svgBlock");
+  document.getElementById("diagBlockMeta").textContent = `${p.shape} | iY=${p.iy}m`;
+
+  const bx0 = 95, by0 = 198;
+  const bSlope = 165;
+  const bx1 = bx0 + bSlope * Math.cos(bRad);
+  const by1 = by0 - bSlope * Math.sin(bRad);
+
+  const depthPx = 42;
+  const bx0i = bx0 + depthPx * nx, by0i = by0 + depthPx * ny;
+  const bx1i = bx1 + depthPx * nx, by1i = by1 + depthPx * ny;
+
+  let blockPoly = "";
+  if (p.shape === "Triangular") {
+    const tLen = bSlope * 0.65;
+    const jx = bx0 + tLen * Math.cos(bRad);
+    const jy = by0 - tLen * Math.sin(bRad);
+    const jxi = jx + depthPx * 0.65 * nx;
+    const jyi = jy + depthPx * 0.65 * ny;
+    blockPoly = `<polygon points="${bx0},${by0} ${jx},${jy} ${jxi},${jyi}" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>`;
+  } else {
+    const topFrac = Math.min(0.75, Math.max(0.2, p.b / Math.max(0.1, p.iy)));
+    const bxTop = bx1 + depthPx * topFrac * nx;
+    const byTop = by1 + depthPx * topFrac * ny;
+    blockPoly = `<polygon points="${bx0},${by0} ${bx1},${by1} ${bxTop},${byTop} ${bx0i},${by0i}" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>`;
+  }
+
+  svg2.innerHTML = `
+    <!-- Unstable Strip -->
+    <polygon points="${bx0},${by0} ${bx1},${by1} ${bx1i},${by1i} ${bx0i},${by0i}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+    <!-- Sliding Wedge Block -->
+    ${blockPoly}
+    <!-- Slope Line -->
+    <line x1="${bx0}" y1="${by0}" x2="${bx1}" y2="${by1}" stroke="#1d4ed8" stroke-width="3"/>
+
+    <!-- Lower & Upper Anchors -->
+    <line x1="${bx0}" y1="${by0}" x2="${bx0 + 75*Math.cos(eRad)}" y2="${by0 + 75*Math.sin(eRad)}" stroke="#0f2942" stroke-width="3"/>
+    <circle cx="${bx0}" cy="${by0}" r="4.5" fill="#dc2626"/>
+    <line x1="${bx1}" y1="${by1}" x2="${bx1 + 75*Math.cos(eRad)}" y2="${by1 + 75*Math.sin(eRad)}" stroke="#0f2942" stroke-width="3"/>
+    <circle cx="${bx1}" cy="${by1}" r="4.5" fill="#dc2626"/>
+
+    <!-- Dimension iY -->
+    <line x1="${bx0 - 18*nx}" y1="${by0 - 18*ny}" x2="${bx1 - 18*nx}" y2="${by1 - 18*ny}" stroke="#475569" stroke-width="1.2"/>
+    <text x="${(bx0+bx1)/2 - 52}" y="${(by0+by1)/2 - 16}" font-size="11" font-family="monospace" font-weight="bold" fill="#0f2942">iY=${p.iy}m</text>
+
+    <!-- Joint Dip Label -->
+    <text x="${bx0 + 54}" y="${by0 - 6}" font-size="10.5" font-family="monospace" fill="#dc2626" font-weight="bold">α=${p.alphaDeg}°</text>
+    <text x="215" y="184" font-size="11.5" font-weight="bold" fill="#991b1b">${p.shape} Block</text>
+    <text x="215" y="201" font-size="10.5" font-family="monospace" fill="#475569">b=${fmt(p.b,2)}m, h=${fmt(p.h,2)}m</text>
+  `;
+}
+
+document.querySelectorAll(".inputs-panel input").forEach(inp => {
+  inp.addEventListener("input", calculate);
+});
+
+calculate();
+</script>
+</body>
+</html>
