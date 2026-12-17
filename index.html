@@ -155,7 +155,7 @@
   .project-no-input {
     width: 100%;
     border: 1px solid transparent;
-    background: transparent;
+    background: var(--accent-soft);
     font-family: var(--mono);
     font-size: 12px;
     font-weight: 600;
@@ -199,7 +199,7 @@
   .inputs-panel {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 6px;
   }
 
   .card {
@@ -251,7 +251,7 @@
     grid-template-columns: 54px 86px 46px 1fr;
     align-items: center;
     gap: 8px;
-    padding: 5px 0;
+    padding: 3.5px 0;
     border-bottom: 1px dashed var(--border-light);
   }
   .input-row:last-child { border-bottom: none; }
@@ -278,7 +278,34 @@
     color: var(--text);
     background: #fff;
   }
+  /* Editable values use a soft accent; calculated/read-only values stay white. */
+  .input-row input:not([readonly]):not([disabled]),
+  .input-row select:not([disabled]) {
+    background: var(--accent-soft);
+    border-color: var(--accent-soft);
+  }
+  .input-row input[readonly],
+  .input-row input[disabled] {
+    background: #fff;
+  }
   .input-row input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+  }
+  .input-row select {
+    width: 100%;
+    padding: 5px 7px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .input-row select:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
@@ -291,6 +318,54 @@
   .desc {
     font-size: 12px;
     color: var(--text-muted);
+  }
+
+  /* Information Button & Hover Tooltip */
+  .info-wrap {
+    position: relative;
+    display: inline-flex;
+    margin-left: 5px;
+  }
+
+  .info-btn {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    border-radius: 50%;
+    border: 1px solid #1d4ed8;
+    color: #1d4ed8;
+    background: #eff6ff;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: help;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .info-tooltip {
+    visibility: hidden;
+    opacity: 0;
+    position: fixed;
+    width: 320px;
+    background: #0f2942;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.5;
+    z-index: 99999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: opacity 0.2s;
+    text-transform: none;
+  }
+
+  .info-wrap:hover .info-tooltip,
+  .info-wrap:focus-within .info-tooltip {
+    visibility: visible;
+    opacity: 1;
   }
 
   /* Right Panel: Engineering Calculation Sheet */
@@ -316,7 +391,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 6px;
   }
   .kpi-card {
     border: 1px solid var(--border);
@@ -364,7 +439,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
-    margin-bottom: 22px;
+    margin-bottom: 6px;
     align-items: stretch;
   }
   .diagram-box {
@@ -411,7 +486,7 @@
 
   /* Calculation Steps */
   .calc-block {
-    margin-bottom: 18px;
+    margin-bottom: 8px;
     border: 1px solid var(--border-light);
     border-radius: 6px;
     overflow: hidden;
@@ -453,11 +528,11 @@
   .highlight-row .col-param { font-weight: 700; }
 
   .disclaimer {
-    margin-top: 20px;
-    padding: 10px 14px;
+    margin-top: 12px;
+    padding: 14px 14px;
     background: var(--surface-alt);
     border-left: 3px solid var(--border);
-    font-size: 11px;
+    font-size: 9px;
     color: var(--text-muted);
   }
 
@@ -540,8 +615,8 @@
     .inputs-col {
       display: block !important;
       width: 100%;
-      break-after: page;
-      page-break-after: always;
+      break-after: auto !important;
+      page-break-after: auto !important;
     }
     .inputs-col .panel-banner {
       padding: 8px 8px;
@@ -554,13 +629,13 @@
     .inputs-panel {
       display: flex !important;
       flex-direction: column !important;
-      gap: 6px;
+      gap: 1px;
     }
     .inputs-col .card {
       border-radius: 4px;
       box-shadow: none;
-      break-inside: avoid;
-      page-break-inside: avoid;
+      break-inside: auto;
+      page-break-inside: auto;
     }
     .inputs-col .section-head {
       padding: 10px 10px;
@@ -578,9 +653,9 @@
       padding: 2px 8px;
     }
     .inputs-col .input-row {
-      grid-template-columns: 38px 56px 38px 1fr;
+      grid-template-columns: 38px 85px 38px 1fr;
       gap: 16px;
-      padding: 2px 0;
+      padding: 3px 0;
     }
     .inputs-col .sym {
       font-size: 9px;
@@ -601,6 +676,7 @@
     .results-col {
       display: block !important;
       width: 100%;
+      padding-top: 3mm;
       break-before: auto !important;
       page-break-before: auto !important;
     }
@@ -617,11 +693,11 @@
       width: 100%;
       border: 1px solid var(--border);
       box-shadow: none;
-      padding: 12px 12px;
+      padding: 6px 6px;
     }
     .kpi-grid {
       grid-template-columns: repeat(3, 1fr) !important;
-      gap: 10px;
+      gap: 6px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -635,7 +711,7 @@
     .diagrams-grid {
       display: grid !important;
       grid-template-columns: 1fr 1fr !important;
-      gap: 12px;
+      gap: 6px;
       width: 100%;
       align-items: stretch;
       break-inside: avoid;
@@ -681,7 +757,7 @@
     <span class="brand-badge">STABILIX</span>
     <div>
       <h1>Secured Rock Drapery &amp; Anchor Design</h1>
-      <div class="topbar-sub">Surficial Slope Stability, Wire Mesh &amp; Anchor Length Estimations</div>
+      <div class="topbar-sub">Surficial Slope Stability, Wire Mesh Punching &amp; Anchor Bond Length Verification</div>
     </div>
   </div>
   <div class="topbar-actions">
@@ -704,8 +780,8 @@
     </div>
     
     <div class="sheet-meta">
-      <div>Project No.</div>
-      <div><input type="text" class="project-no-input" id="projectNo" value=" " aria-label="Project No."></div>
+      <div>Project Name</div>
+      <div><input type="text" class="project-no-input" id="projectNo" value=" " aria-label="Project Name"></div>
       <div>Revision No.</div>
       <div><input type="text" class="project-no-input" id="revisionNo" value=" " aria-label="Revision No."></div>
       <div>Date</div>
@@ -724,13 +800,25 @@
         <!-- 1. Rock Slope -->
         <section class="card">
           <div class="section-head"><span class="sec-num">1</span> Rock Slope &amp; Geometry Inputs</div>
-          <div class="section-note">Geometric, joint shear strength (Barton-Bandis), and pseudo-static parameters.</div>
+          <!--<div class="section-note">Geometric, joint shear strength (Barton-Bandis), and pseudo-static parameters</div>-->
           <div class="input-list">
             <div class="input-row">
               <span class="sym">&beta;</span>
               <input type="number" step="any" id="beta" value="55">
               <span class="unit">deg</span>
-              <span class="desc">Inclination of the slope</span>
+              <span class="desc">
+  Thickness of surficial instability
+
+  <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+
+    <span class="info-tooltip">
+      Thickness of the potentially unstable surface
+      rock mass considered in the analysis.
+      This value is measured normal to the slope face.
+    </span>
+  </span>
+</span>
             </div>
             <div class="input-row">
               <span class="sym">s</span>
@@ -789,18 +877,72 @@
           </div>
         </section>
 
-        <!-- 2. Site Environmental Level -->
-        <section class="card">
-          <div class="section-head"><span class="sec-num">2</span> Site Environmental Exposure </div>
-          <div class="input-list">
-            <div class="input-row">
-              <span class="sym">t<sub>c</sub></span>
-              <input type="number" step="any" id="tc" value="1.75">
-              <span class="unit">mm</span>
-              <span class="desc">Sacrificial corrosion thickness on bar</span>
-            </div>
-          </div>
-        </section>
+        <!-- 2. Site Environmental Exposure -->
+<section class="card">
+  <div class="section-head">
+    <span class="sec-num">2</span> Site Environmental Exposure
+  </div>
+
+  <div class="input-list">
+    <input type="hidden" id="tc" value="1.74">
+
+    <!-- Corrosion Thickness Calculation Method -->
+    <div class="input-row">
+      <span class="sym">—</span>
+      <select id="tcMethod">
+        <option value="Auto" selected>Auto</option>
+        <option value="custom">Custom</option>
+      </select>
+      <span class="unit">—</span>
+      <span class="desc">Calculation of Corrosion Thickness</span>
+    </div>
+
+    <!-- Site Environmental Aggressivity (Auto mode only) -->
+    <div class="input-row" id="environmentRow">
+      <span class="sym">—</span>
+      <select id="environment">
+        <option value="LOW">Low</option>
+        <option value="MEDIUM" selected>Medium</option>
+        <option value="HIGH">High</option>
+      </select>
+      <span class="unit">—</span>
+      <span class="desc">Site Environmental Aggressivity</span>
+    </div>
+
+    <!-- Corrosion Ratio (Auto mode only) -->
+    <div class="input-row" id="CRRow">
+      <span class="sym">CR</span>
+      <input type="number" id="CR" value="37.5" readonly>
+      <span class="unit">µm/year</span>
+      <span class="desc">Corrosion Ratio</span>
+    </div>
+
+    <!-- Design Life (Auto mode only) -->
+    <div class="input-row" id="SlifeRow">
+      <span class="sym">S<sub>life</sub></span>
+      <input type="number" step="any" id="Slife" value="50">
+      <span class="unit">year</span>
+      <span class="desc">Design Span Life of Steel Bar</span>
+    </div>
+
+    <!-- Custom Corrosion Thickness -->
+    <div class="input-row" id="customTcRow" style="display:none;">
+      <span class="sym">t<sub>c</sub></span>
+      <input type="number" step="any" id="tcCustom" value="2.00">
+      <span class="unit">mm</span>
+      <span class="desc">Enter Custom Thickness</span>
+    </div>
+
+    <!-- Auto Corrosion Thickness -->
+    <div class="input-row" id="autoTcRow">
+      <span class="sym">t<sub>c</sub></span>
+      <input type="number" step="any" id="tcAuto" value="1.74" readonly>
+      <span class="unit">mm</span>
+      <span class="desc">Auto Calculated Thickness</span>
+    </div>
+
+  </div>
+</section>
 
         <!-- 3. Anchor Bar -->
         <section class="card">
@@ -877,13 +1019,28 @@
               <span class="sym">M<sub>0</sub></span>
               <input type="number" step="any" id="M0" value="125">
               <span class="unit">kN</span>
-              <span class="desc">Punch resistance (lab condition)</span>
+              <span class="desc">Punch resistance (manufacturer technical data sheet)</span>
             </div>
             <div class="input-row">
+              <span class="sym">—</span>
+              <select id="MmeshMethod">
+                <option value="Auto" selected>Auto</option>
+                <option value="custom">Custom</option>
+              </select>
+              <span class="unit">—</span>
+              <span class="desc">M<sub>mesh</sub> calculation method</span>
+            </div>
+            <div class="input-row" id="MmeshAutoRow">
               <span class="sym">M<sub>mesh</sub></span>
-              <input type="number" step="any" id="Mmesh" value="33.55">
+              <input type="number" step="any" id="MmeshAuto" value="33.55" readonly>
               <span class="unit">kN</span>
-              <span class="desc">Punch resistance (field condition)</span>
+              <span class="desc">Design Punch Resistance of Mesh (corrected for field condition)</span>
+            </div>
+            <div class="input-row" id="MmeshCustomRow" style="display:none;">
+              <span class="sym">M<sub>mesh</sub></span>
+              <input type="number" step="any" id="MmeshCustom" value="33.55">
+              <span class="unit">kN</span>
+              <span class="desc">Design Punch Resistance of Mesh (corrected for field condition)</span>
             </div>
           </div>
         </section>
@@ -1001,7 +1158,7 @@
         <!-- Step-by-Step Calculation Blocks -->
         <div id="calcBody"></div>
 
-        <div class="disclaimer">
+        <div class="disclaimer" style="text-align: justify;">
   <strong>Disclaimer:</strong> Calculations are based on research studies and technical references cited in the Reference tab and are intended for preliminary geotechnical assessment. The authors accept no liability for errors or omissions. All parameters shall be independently verified by a qualified geotechnical engineer before construction.
   <em><strong style="color: #464646;"> Developed By: Ankit Kumar (M.Tech)</strong></em>
 </div>
@@ -1018,7 +1175,7 @@ const DEFAULTS = {
   Ch: 0.18, Cv: 0.12, E: 0, omega: 90, tc: 2.4,
   ix: 3, iy: 3, epsilon: 10, alphaB: 1,
   phie: 32, phii: 18, phidrill: 32, fytensile: 560, taulim: 0.25, Lp: 0.30,
-  M0: 80, Mmesh: 33,
+  M0: 80, MmeshAuto: 33, MmeshCustom: 33,
   gammaR: 1.25, gammaD: 1.20, gammamesh: 1.50, gammaA: 1.15, gammaT: 1.80
 };
 
@@ -1034,7 +1191,66 @@ function resetDefaults() {
     const el = document.getElementById(k);
     if (el) el.value = v;
   }
+  document.getElementById("environment").value = "MEDIUM";
+  document.getElementById("tcMethod").value = "Auto";
+  document.getElementById("Slife").value = 50;
+  document.getElementById("tcCustom").value = "2.00";
+  updateCorrosionThickness();
   calculate();
+}
+
+
+function updateCorrosionThickness() {
+  const environment = document.getElementById("environment").value;
+  const method = document.getElementById("tcMethod").value;
+  const Slife = parseFloat(document.getElementById("Slife").value);
+
+  // Corrosion ratio based on environmental aggressivity
+  let CR = 25;
+
+  if (environment === "MEDIUM") CR = 37.5;
+  if (environment === "HIGH") CR = 50;
+
+  document.getElementById("CR").value = CR;
+
+  // Auto corrosion thickness calculation
+  let tcAuto = 0;
+
+  if (environment === "LOW") {
+    tcAuto = 0.08168 * Math.pow(Slife, 0.6763);
+  } else if (environment === "MEDIUM") {
+    tcAuto = 0.1266 * Math.pow(Slife, 0.6693);
+  } else if (environment === "HIGH") {
+    tcAuto = 0.1529 * Math.pow(Slife, 0.7071);
+  }
+
+  tcAuto = Math.ceil(tcAuto * 100) / 100;
+
+  document.getElementById("tcAuto").value = tcAuto.toFixed(2);
+
+  // Show only the inputs needed for the selected calculation method
+  const Auto = method === "Auto";
+  document.getElementById("environmentRow").style.display = Auto ? "grid" : "none";
+  document.getElementById("CRRow").style.display = Auto ? "grid" : "none";
+  document.getElementById("SlifeRow").style.display = Auto ? "grid" : "none";
+  document.getElementById("customTcRow").style.display = Auto ? "none" : "grid";
+  document.getElementById("autoTcRow").style.display = Auto ? "grid" : "none";
+
+  // Transfer selected corrosion thickness to existing calculator input
+  document.getElementById("tc").value =
+    method === "Auto"
+      ? tcAuto.toFixed(2)
+      : document.getElementById("tcCustom").value;
+}
+
+function updateMeshResistance() {
+  const M0 = parseFloat(document.getElementById("M0").value);
+  const iY = parseFloat(document.getElementById("iy").value);
+  const autoValue = 0.40 * M0 * (0.16 * (iY / 3) + 0.84);
+  document.getElementById("MmeshAuto").value = isFinite(autoValue) ? autoValue.toFixed(2) : "";
+  const autoMode = document.getElementById("MmeshMethod").value === "Auto";
+  document.getElementById("MmeshAutoRow").style.display = autoMode ? "grid" : "none";
+  document.getElementById("MmeshCustomRow").style.display = autoMode ? "none" : "grid";
 }
 
 function calculate() {
@@ -1073,7 +1289,7 @@ function calculate() {
     const Lp = parseFloat(document.getElementById("Lp").value);
 
     const M0 = parseFloat(document.getElementById("M0").value);
-    const Mmesh = parseFloat(document.getElementById("Mmesh").value);
+    const Mmesh = parseFloat(document.getElementById("MmeshMethod").value === "Auto" ? document.getElementById("MmeshAuto").value : document.getElementById("MmeshCustom").value);
 
     const gammaR = parseFloat(document.getElementById("gammaR").value);
     const gammaD = parseFloat(document.getElementById("gammaD").value);
@@ -1504,6 +1720,42 @@ document.querySelectorAll(".inputs-panel input").forEach(inp => {
   inp.addEventListener("input", calculate);
 });
 
+document.getElementById("environment").addEventListener("change", () => {
+  updateCorrosionThickness();
+  calculate();
+});
+
+document.getElementById("tcMethod").addEventListener("change", () => {
+  updateCorrosionThickness();
+  calculate();
+});
+
+document.getElementById("Slife").addEventListener("input", () => {
+  updateCorrosionThickness();
+  calculate();
+});
+
+document.getElementById("tcCustom").addEventListener("input", () => {
+  updateCorrosionThickness();
+  calculate();
+});
+
+// Update automatic mesh resistance whenever M0, iY, or the method changes
+["M0", "iy", "MmeshMethod"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    updateMeshResistance();
+    calculate();
+  });
+  document.getElementById(id).addEventListener("change", () => {
+    updateMeshResistance();
+    calculate();
+  });
+});
+
+document.getElementById("MmeshCustom").addEventListener("input", calculate);
+
+updateCorrosionThickness();
+updateMeshResistance();
 calculate();
 </script>
 </body>
