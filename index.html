@@ -172,7 +172,7 @@
   /* Two-Column Engineering Workspace */
   .workspace {
     display: grid;
-    grid-template-columns: 430px 1fr;
+    grid-template-columns: 0.45fr 1fr;
     gap: 18px;
     align-items: start;
   }
@@ -316,15 +316,24 @@
     color: var(--text-muted);
   }
   .desc {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.desc .info-wrap {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 
   /* Information Button & Hover Tooltip */
   .info-wrap {
     position: relative;
     display: inline-flex;
     margin-left: 5px;
+    z-index: 10000;
   }
 
   .info-btn {
@@ -347,7 +356,10 @@
   .info-tooltip {
     visibility: hidden;
     opacity: 0;
-    position: fixed;
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
     width: 320px;
     background: #0f2942;
     color: white;
@@ -356,7 +368,7 @@
     font-size: 12px;
     font-weight: normal;
     line-height: 1.5;
-    z-index: 99999;
+    z-index: 10001;
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     transition: opacity 0.2s;
     text-transform: none;
@@ -367,6 +379,22 @@
     visibility: visible;
     opacity: 1;
   }
+
+/* Keep input tooltips visible above the results panel */
+.inputs-col {
+    position: relative;
+    z-index: 2;
+}
+
+.results-col {
+    position: relative;
+    z-index: 1;
+}
+
+/* Prevent cards containing tooltips from clipping them */
+.inputs-col .card:has(.info-wrap) {
+    overflow: visible;
+}
 
   /* Right Panel: Engineering Calculation Sheet */
   .results-col {
@@ -733,6 +761,11 @@
       max-height: none !important;
     }
 
+/* Hide information buttons and tooltips in printed output */
+.info-wrap {
+  display: none !important;
+}
+    
     /* Allow calculation blocks to flow naturally without forced page breaks */
     .calc-block {
       break-before: auto;
@@ -806,16 +839,11 @@
               <span class="sym">&beta;</span>
               <input type="number" step="any" id="beta" value="55">
               <span class="unit">deg</span>
-              <span class="desc">
-  Thickness of surficial instability
-
+              <span class="desc"> Inclination of the slope
   <span class="info-wrap">
     <button type="button" class="info-btn">i</button>
-
     <span class="info-tooltip">
-      Thickness of the potentially unstable surface
-      rock mass considered in the analysis.
-      This value is measured normal to the slope face.
+      Average angle of slope measured from horizontal.
     </span>
   </span>
 </span>
@@ -824,7 +852,16 @@
               <span class="sym">s</span>
               <input type="number" step="any" id="s" value="2.2">
               <span class="unit">m</span>
-              <span class="desc">Thickness of surficial instability</span>
+              <span class="desc"> Thickness of Surficial Instability
+  <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+    <span class="info-tooltip">
+      Thickness of the potentially unstable surface
+      rock mass considered in the analysis.
+      This value is measured normal to the slope face.
+    </span>
+  </span>
+</span>
             </div>
             <div class="input-row">
               <span class="sym">&gamma;</span>
@@ -836,19 +873,33 @@
               <span class="sym">&alpha;</span>
               <input type="number" step="any" id="alpha" value="35">
               <span class="unit">deg</span>
-              <span class="desc">Dip of the critical set of joints</span>
+              <span class="desc"> Dip of the critical set of joints
             </div>
             <div class="input-row">
               <span class="sym">JCS<sub>o</sub></span>
               <input type="number" step="any" id="JCSo" value="26.67">
               <span class="unit">MPa</span>
-              <span class="desc">Joint wall compressive strength</span>
+              <span class="desc"> Joint wall compressive strength
+  <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+    <span class="info-tooltip">
+      JCS shall be obtained from field testing. If test data is unavailable, JCS = 1/3 UCS may be used, with a minimum value of 5.
+    </span>
+  </span>
+</span>
             </div>
             <div class="input-row">
               <span class="sym">JRC<sub>o</sub></span>
               <input type="number" step="any" id="JRCo" value="5">
               <span class="unit">&mdash;</span>
-              <span class="desc">Joint roughness coefficient</span>
+              <span class="desc">Joint roughness coefficient
+    <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+    <span class="info-tooltip">
+      JRC represents critical joint-set roughness on a scale of 0 (smooth) to 20 (very rough).
+    </span>
+  </span>
+</span>
             </div>
             <div class="input-row">
               <span class="sym">C<sub>h</sub></span>
@@ -866,7 +917,14 @@
               <span class="sym">E</span>
               <input type="number" step="any" id="E" value="0">
               <span class="unit">kN</span>
-              <span class="desc">External surcharge / force</span>
+              <span class="desc">External surcharge / force
+  <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+    <span class="info-tooltip">
+      External load is any additional force acting on the nails- such as from an ice layer, vegetation, or any pull-out forces.
+    </span>
+  </span>
+</span>
             </div>
             <div class="input-row">
               <span class="sym">&omega;</span>
@@ -970,7 +1028,14 @@
               <span class="sym">&alpha;<sub>B</sub></span>
               <input type="number" step="any" id="alphaB" value="1">
               <span class="unit">&mdash;</span>
-              <span class="desc">Bustamante &amp; Doix (1985) coeff.</span>
+              <span class="desc">Bustamante &amp; Doix (1985) coeff.
+  <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+    <span class="info-tooltip">
+      As per Bustamante recommendations, it shall be use 1 for No-Increment, 1.1 for Rock-Drilling, 1.2 for soil strata.
+    </span>
+  </span>
+</span>
             </div>
             <div class="input-row">
               <span class="sym">&Phi;<sub>e</sub></span>
@@ -1006,7 +1071,14 @@
               <span class="sym">L<sub>p</sub></span>
               <input type="number" step="any" id="Lp" value="0.30">
               <span class="unit">m</span>
-              <span class="desc">Assumed plasticization zone length</span>
+              <span class="desc">Assumed plasticization length
+    <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+    <span class="info-tooltip">
+      Rock zone losing strength (plastification) from anchor-bar bending under load is excluded from the anchor foundation. Typical range: 0.1–0.15 (hard, sound rock), 0.15–0.25 (weak rock), and 0.25–0.45 (very jointed, very weak rock).
+    </span>
+  </span>
+</span>
             </div>
           </div>
         </section>
@@ -1019,7 +1091,7 @@
               <span class="sym">M<sub>0</sub></span>
               <input type="number" step="any" id="M0" value="125">
               <span class="unit">kN</span>
-              <span class="desc">Punch resistance (manufacturer technical data sheet)</span>
+              <span class="desc">Punch resistance (from manufacturer technical data sheet)</span>
             </div>
             <div class="input-row">
               <span class="sym">—</span>
@@ -1053,20 +1125,41 @@
               <span class="sym">&gamma;<sub>R</sub></span>
               <input type="number" step="any" id="gammaR" value="1.25">
               <span class="unit">&mdash;</span>
-              <span class="desc">Factor on Stabilizing actions</span>
+              <span class="desc">Factor on Stabilizing actions
+    <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+    <span class="info-tooltip">
+      The stabilizing-resistance coefficient is γR = γq × γg × γb, accounting for surficial instability thickness (γq), rock unit weight (γg), and rock behavior/weathering (γb) uncertainties. Typical ranges: γq = 1.20–1.30, γg = 1.00–1.05, and γb = 1.00–1.05.
+    </span>
+  </span>
+</span>
             </div>
             <div class="input-row">
               <span class="sym">&gamma;<sub>D</sub></span>
               <input type="number" step="any" id="gammaD" value="1.20">
               <span class="unit">&mdash;</span>
-              <span class="desc">Factor on destabilizing actions</span>
+              <span class="desc">Factor on destabilizing actions
+    <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+    <span class="info-tooltip">
+      The destabilizing-action coefficient is γD = γM × γO, accounting for slope surface morphology (γM) and external loads (γO). Typical ranges: γM = 1.10–1.30 and γO = 1.00–1.20.
+    </span>
+  </span>
+</span>
             </div>
 
 <div class="input-row">
   <span class="sym">&gamma;<sub>G</sub></span>
   <input type="number" step="any" id="gammaG" readonly>
   <span class="unit">&mdash;</span>
-  <span class="desc">Global Stability Factor</span>
+  <span class="desc">Global Stability Factor
+    <span class="info-wrap">
+    <button type="button" class="info-btn">i</button>
+    <span class="info-tooltip">
+      The global safety factor is γG = γR × γD, combining the stabilizing-resistance coefficient (γR) and destabilizing-action coefficient (γD), and it shall not be less than 1.5 as per Eurocode-7 recommendations.
+    </span>
+  </span>
+</span>
 </div>
 
 <script>
@@ -1159,8 +1252,18 @@
         <div id="calcBody"></div>
 
         <div class="disclaimer" style="text-align: justify;">
-  <strong>Disclaimer:</strong> Calculations are based on research studies and technical references cited in the Reference tab and are intended for preliminary geotechnical assessment. The authors accept no liability for errors or omissions. All parameters shall be independently verified by a qualified geotechnical engineer before construction.
-  <em><strong style="color: #464646;"> Developed By: Ankit Kumar (M.Tech)</strong></em>
+  <strong>Disclaimer:</strong> This independently developed calculator is intended for educational purposes and preliminary geotechnical assessment. Calculations are based on research studies and technical references cited in the Reference tab. The authors accept no liability for errors or omissions. All assumptions, parameters and results shall be independently verified by a qualified geotechnical engineer before construction.
+  <em>
+    <strong style="color: #464646;">
+      Cooked Up By: Ankit Kumar (M.Tech)
+      <a href="https://www.linkedin.com/in/ankit-iitroorkee"
+         target="_blank"
+         rel="noopener noreferrer"
+         style="color: #0A66C2; text-decoration: none; margin-left: 4px;">
+        LinkedIn ↗
+      </a>
+    </strong>
+  </em>
 </div>
 
       </section>
